@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Account</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f9fc;
+      padding: 20px;
+      text-align: center;
+    }
+    #container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    img {
+      border-radius: 50%;
+      margin-top: 10px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e60000;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="container">Loading patient data...</div>
+
+  <!-- Firebase Scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAv1-ghf9UAO80pP5S9tDymor0Fzz2tHao",
+      authDomain: "login-f84d5.firebaseapp.com",
+      projectId: "login-f84d5",
+      storageBucket: "login-f84d5.appspot.com",
+      messagingSenderId: "195370190149",
+      appId: "1:195370190149:web:c71fc2cd459b799e156a2c",
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Wait for DOM to load
+    document.addEventListener("DOMContentLoaded", () => {
+      const container = document.getElementById("container");
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          try {
+            const docRef = doc(db, "patients", user.uid);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+              const data = docSnap.data();
+              container.innerHTML = `
+                <h2>Welcome, ${data.name}</h2>
+                <p><strong>Age:</strong> ${data.age}</p>
+                <p><strong>Email:</strong> ${data.email}</p>
+                <p><strong>Gender:</strong> ${data.gender}</p>
+                <p><strong>Phone:</strong> ${data.number}</p>
+                <img src="/uploads/${data.image}" width="100" height="100" alt="Profile Image" />
+                <br>
+                <button id="logoutBtn">Logout</button>
+              `;
+
+              document.getElementById("logoutBtn").addEventListener("click", async () => {
+                await signOut(auth);
+                window.location.href = "/";
+              });
+            } else {
+              container.innerHTML = "Patient data not found.";
+            }
+          } catch (error) {
+            container.innerHTML = "Error loading patient data.";
+            console.error(error);
+          }
+        } else {
+          container.innerHTML = "User not logged in. Redirecting...";
+          setTimeout(() => window.location.href = "/", 2000);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

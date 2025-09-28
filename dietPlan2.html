@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diet Plan</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/dietPlan2.css') }}"> 
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Diet Plan</h1>
+        </header>
+        <button id="getMeal" onclick="getMeal()">Get Meal</button>
+        <div class="recipe-container">
+
+        </div>
+</body>
+<script>
+    let recipeBtn = document.getElementById("recipeBtn");
+   
+    let recipeContainer = document.getElementsByClassName("recipe-container")[0]
+
+    async function getMeal() {
+        const response = await fetch("http://127.0.0.1:8000/getMeal");
+        data= await response.json();
+        data.forEach(data => {
+            let cards = document.createElement("div")
+            cards.classList.add("recipe-card")
+            cards.innerHTML = ` <img src=${data.image} alt="">
+                <h2 class = "name">${data.name}</h2>
+                <div class="nutrient">
+                    <p class="nutri">Calories: <span id="Calories" class = "Value">${data.Calories}</span> </p>
+                    <p class="nutri">Protein:  <span id="Protein" class = "Value">${data.Protein}</span></p>
+                    <p class="nutri"> Fat: <span id="Fat" class = "Value">${data.Fat}</span></p>
+                    <p class="nutri">Carbs: <span id="Carbs">${data.Carbs}</span> </p>
+                </div>
+                <button class="recipeBtn">Get recipe</button>`
+            recipeContainer.append(cards);
+         });
+    }
+
+
+
+</script>
+</html>

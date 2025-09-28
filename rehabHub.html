@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Kumbh+Sans:wght@100..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Lilita+One&family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+  *{
+    padding:0;
+    margin:0;
+    box-sizing: border-box;
+    font-family: "poppins";
+  }
+
+  body{
+    overflow-x: hidden;
+  }
+  .section p {
+    font-size: x-large;
+    font-weight: 600;
+    margin: 10px 25px;
+  }
+.section {
+  height:380px;
+}
+
+.card {
+  height: 305px;
+  box-shadow: 0 0 5px rgba(0,0,0,0.2);
+  width:300px;
+  margin-left: 20px;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap:5px;
+}
+
+.card img {
+  height: 150px;
+  width: 85%;
+  align-self: center;
+}
+
+  #title {
+  font-size: large;
+  text-align: center;
+  font-weight: 400;
+  margin: 0;
+}
+
+#desc {
+  font-size: medium;
+  font-weight: 350;
+  overflow-wrap: break-word;
+  text-align: left;
+  width: 95%;
+  margin: 0 auto;
+}
+.gap{
+  height: 10px;
+}
+
+  .status{
+    display: flex;
+    gap:10px;
+    justify-content: flex-end;
+    margin-top: -5px;
+  }
+.status p {
+  font-weight: 400;
+  font-size: medium;
+  margin: 0;
+}
+.status img {
+  height: 25px;
+  width:25px;
+}
+
+.cardContainer {
+  display: flex;
+  gap:20px;
+}
+
+#searchDiv {
+  height: 40px;
+  width: 300px;
+  display: flex;
+  position: relative;
+  left:20px;
+  border:none;
+  left:50%;
+  transform: translateX(-50%);
+}
+#searchInput {
+  width:100%;
+  border-radius: 19px;
+  border: 1px solid #aaa;
+  outline: none;
+  padding: 2px 15px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
+#searchBtn {
+  height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  position: absolute;
+  right: 0;
+  border: none;
+  outline: none;
+  background-color: #06dc71;
+}
+#searchBtn i {
+  color: white;
+}
+
+#hide {
+  display:none;
+  padding-left: 20px;
+  padding-top:10px
+}
+ #teleRehab p {
+    font-size: x-large;
+    font-weight: 600;
+    margin: 10px 25px;
+ }
+ .recipe-card {
+  background-color: white;
+  width:350px;
+  height:350px;
+  border-radius: 15px;
+  display:flex;
+  flex-direction: column;
+  padding:15px;
+  box-shadow: 0px 0px 15px rgba(0 ,0, 0 ,0.1);
+  justify-content: space-between;
+  margin-right: 10px;
+}
+
+.recipe-card img {
+  object-fit: cover;
+  border-radius: 5px;
+  width: 100%;
+  height: 50%;
+}
+
+.recipeBtn {
+  height:30px;
+  border-radius: 5px;
+  border:none;
+  background-color:#06dc71;
+  color: white;
+  font-size: 18px;
+  margin-top: 10px;
+  width:100% ;
+
+
+}
+
+.nutri{
+  background-color: #F8F9FA;
+  color:rgb(64, 64, 64);
+  width: fit-content;
+  height: fit-content;
+  padding: 2px 2px;  
+  border-radius: 5px; 
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  margin:0 !important;
+  padding:5px;
+} 
+
+.nutrient {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap:5px;
+}
+
+.name {
+  font-size: 20px;
+  text-align: center;
+  margin:0;
+  
+}
+.Value {
+font-size: 14px; /* or whatever size you want */
+font-weight: 400; /* optional: makes it consistent */
+}
+
+</style>
+<body> 
+
+<div class="section" id="hide">
+  </div>   
+
+  <div class="section">
+    <p >Physical</p>
+    <div class="cardContainer">
+     <div class="card" id="exercise">
+      <img src="../static/images/cvPose.png" alt="">
+      <p id="title">Camera Vison Physio</p>
+      <p id="desc">Once your phyiotherapist assigns you exericse it will get activated automatically</p>
+      <div class="status">
+      <p>Not activated</p>
+      <img src="../static/images/disabled.png" alt="">
+     </div>
+  </div>
+   
+  </div>
+
+  <script>
+    const searchBtn = document.getElementById("searchBtn");
+    const hide = document.getElementById("hide");
+    searchBtn.addEventListener("click",async (e) => {
+      e.preventDefault();
+
+      try {
+      const request = await fetch("http://127.0.0.1:8000/docSearch");
+      const data = await request.json();
+      data.forEach(data => {
+          let cards = document.createElement("div")
+          cards.classList.add("recipe-card")
+          cards.innerHTML = ` <img src=${data.image} alt="">
+              <h2 class = "name">${data.name}</h2>
+              <div class="nutrient">
+                  <p class="nutri"><span id="Calories" class = "Value">${data.Calories}</span> </p>
+                  <p class="nutri"> <span id="Protein" class = "Value">${data.Protein}</span></p>
+                  <p class="nutri"><span id="Fat" class = "Value">${data.Fat}</span></p>
+                  <p class="nutri"><span id="Carbs" class = "Value">${data.Carbs}</span> </p>
+              </div>
+              <button class="recipeBtn">Book appointment</button>`
+          hide.append(cards);
+            });
+            hide.style.display="block"
+      }
+
+      catch (e) {
+          console.log("error",e)
+      }
+
+    })
+    const exercise = document.getElementById("exercise");
+    exercise.addEventListener("click",()=>{
+      window.location.href = "/exercise";
+    });
+
+    const game = document.getElementById("game");
+    game.addEventListener("click",() => {
+      window.location.href="/game";
+    })
+
+    const stroke = document.getElementById("stroke");
+  stroke.addEventListener("click", () => {
+    fetch("/stroke", { method: "POST" })
+      .then(response => response.json())
+      .then(data => {
+        alert(data.message);
+      })
+      .catch(err => {
+        alert("Error occurred: " + err);
+      });
+  });
+  </script>
+</body>
+</html> 

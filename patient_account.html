@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="{{url_for('static', path='/patient_account.css')}}">
+  <link rel="stylesheet" href="../static/patient_account.css">
+  <title>Patient Account</title>
+  <style>
+    #homeBtn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 10px 16px;
+      text-decoration: none;
+      background-color: #06dc71;
+      color: white;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+    #homeBtn:hover {
+      background-color: #06dc71;
+    }
+
+    #patientDetails {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Home Button -->
+<a href="/" id="homeBtn">Home</a>
+
+<div class="container">
+  <!-- Create Patient Account Form (always visible) -->
+  <form id="patientForm">
+    <h2>Create Patient Account</h2>
+
+    <div class="profilePic">
+      <img id="profileImage" src="../static/images/Default_pic.jpg" alt="Profile" />
+      <label for="fileUpload">Upload profile picture</label>
+      <input name="image" id="fileUpload" type="file" accept="image/jpeg, image/png, image/jpg" />
+    </div>
+
+    <div class="inputContent">
+      <label for="name">Name</label>
+      <input type="text" id="name" required name="name" />
+    </div>
+
+    <div class="inputContent">
+      <label for="age">Age</label>
+      <input type="number" id="age" required name="age" />
+    </div>
+
+    <div class="inputContent">
+      <label>Gender</label>
+      <div class="genderWrapper">
+        <div class="genderContent">
+          <input type="radio" name="gender" id="male" value="Male" required />
+          <label for="male">Male</label>
+        </div>
+        <div class="genderContent">
+          <input type="radio" name="gender" id="female" value="Female" />
+          <label for="female">Female</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="inputContent">
+      <label for="number">Phone Number</label>
+      <input type="tel" name="number" id="number" inputmode="numeric" pattern="\d{10}" maxlength="10" required />
+    </div>
+
+    <div class="inputContent">
+      <label for="mail">E-mail</label>
+      <input type="email" name="mail" id="mail" pattern="[a-zA-Z0-9_.]+@gmail\.com" required />
+    </div>
+
+    <div class="inputContent">
+      <label for="password">Create password</label>
+      <input type="password" name="password" id="password" minlength="6" required />
+    </div>
+
+    <div class="inputContent">
+      <label for="confirm_password">Confirm Password</label>
+      <input type="password" name="confirm_password" id="confirm_password" minlength="6" required />
+    </div>
+
+    <button type="submit" id="crtAcc">Create account</button>
+  </form>
+
+  <!-- Display Patient Details After Submission (hidden by default) -->
+  <div id="patientDetails">
+    <h2>Your Patient Profile</h2>
+    <img id="profileImageDisplay" src="../static/images/Default_pic.jpg" alt="Profile" width="150" />
+    <p><strong>Name:</strong> <span id="displayName"></span></p>
+    <p><strong>Age:</strong> <span id="displayAge"></span></p>
+    <p><strong>Gender:</strong> <span id="displayGender"></span></p>
+    <p><strong>Phone:</strong> <span id="displayNumber"></span></p>
+    <p><strong>Email:</strong> <span id="displayEmail"></span></p>
+    <p><strong>Patient ID:</strong> <span id="displayUid"></span></p>
+    <button type="button" id="logout">Logout</button>
+  </div>
+</div>
+
+<!-- Firebase & JavaScript -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAv1-ghf9UAO80pP5S9tDymor0Fzz2tHao",
+    authDomain: "login-f84d5.firebaseapp.com",
+    projectId: "login-f84d5",
+    storageBucket: "login-f84d5.appspot.com",
+    messagingSenderId: "195370190149",
+    appId: "1:195370190149:web:c71fc2cd459b799e156a2c",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Check auth state to show appropriate content
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      // User is logged in - show their details
+      const uid = user.uid;
+      const docRef = doc(db, "patients", uid);
+      const docSnap = await getDoc(docRef);
+      
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        showPatientDetails(data);
+      }
+    } else {
+      // User is not logged in - ensure form is visible
+      document.getElementById("patientForm").style.display = "block";
+      document.getElementById("patientDetails").style.display = "none";
+    }
+  });
+
+  const patientForm = document.getElementById("patientForm");
+  const fileUpload = document.getElementById("fileUpload");
+  const profileImage = document.getElementById("profileImage");
+
+  fileUpload.addEventListener("change", function () {
+    const file = fileUpload.files[0];
+    if (file) {
+      profileImage.src = URL.createObjectURL(file);
+    }
+  });
+
+  patientForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const age = document.getElementById("age").value;
+    const gender = document.querySelector('input[name="gender"]:checked').value;
+    const number = document.getElementById("number").value;
+    const email = document.getElementById("mail").value;
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm_password").value;
+    const image = profileImage.src;
+
+    if (password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      const uid = user.uid;
+
+      const docRef = doc(db, "patients", uid);
+      await setDoc(docRef, {
+        uid,
+        name,
+        age,
+        gender,
+        number,
+        email,
+        image,
+        createdAt: new Date().toISOString()
+      });
+
+      alert("Patient registered successfully!");
+      // No need to reset form since we're showing the details view
+      showPatientDetails({ name, age, gender, number, email, image });
+
+    } catch (error) {
+      console.error("Error:", error.message);
+      alert("Error: " + error.message);
+    }
+  });
+
+  function showPatientDetails(data) {
+    document.getElementById("displayName").textContent = data.name;
+    document.getElementById("displayAge").textContent = data.age;
+    document.getElementById("displayGender").textContent = data.gender;
+    document.getElementById("displayNumber").textContent = data.number;
+    document.getElementById("displayEmail").textContent = data.email;
+    document.getElementById("profileImageDisplay").src = data.image || "../static/images/Default_pic.jpg";
+    document.getElementById("displayUid").textContent = data.uid;
+
+    document.getElementById("patientForm").style.display = "none";
+    document.getElementById("patientDetails").style.display = "block";
+  }
+
+  document.getElementById("logout").addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      // After logout, the auth state listener will handle showing the form again
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert("Error during logout: " + error.message);
+    }
+  });
+</script>
+</body>
+</html>

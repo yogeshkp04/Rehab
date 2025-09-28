@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../static/chat.css">
+</head>
+<body>
+
+<div id="chatContainer">
+    <div id="chatDisplay"></div>
+    <p id="greet">What's up bro?</p>
+    <div id="textBox">
+        <textarea id="text" placeholder="Chat here..."></textarea>
+        <button id="send"></button>
+        <button id="voice"></button>
+    </div>
+    <div id="spinnerDiv"></div>
+</div>
+
+<script>
+const api_key = "AIzaSyCzeyuKeguCjHxKAehusNK6EAHmDD9TIn8";
+const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${api_key}`;
+
+
+const send = document.getElementById("send");
+const chatDisplay = document.getElementById("chatDisplay");
+const text = document.getElementById("text");
+const spinnerDiv = document.getElementById("spinnerDiv");
+const greet = document.getElementById("greet");
+
+
+
+
+// Support for Enter key to send messages
+text.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send.click();
+        greet.style.display = "none";
+    }
+});
+
+send.addEventListener("click", async () => {
+    const userMessage = text.value.trim();
+    if (!userMessage) return;
+
+    const userDiv = document.createElement("div");
+    userDiv.classList.add("userMessage");
+    userDiv.textContent = `You: ${userMessage}`;
+    chatDisplay.appendChild(userDiv);
+   
+    text.value = "";
+
+    const botDiv = document.createElement("div");
+    botDiv.classList.add("broLoad");
+    spinnerDiv.style.display = "block";
+    botDiv.append(spinnerDiv);
+    
+    chatDisplay.append(botDiv);
+    chatDisplay.scrollTop = chatDisplay.scrollHeight;
+    
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ 
+                contents: [{
+                "role": "user",
+                "parts": [
+                     {
+                    "text": `your name is Bro and your a medical chatbot answer bit formal and be more patiently converstional chatbot and try to keep answer short unless asked about some medical query${userMessage}`
+                     }
+                ]
+                }],
+                "generationConfig":{
+                    "maxOutputTokens":200
+                }
+            })
+        });
+
+        const data = await response.json();
+        const botResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        botDiv.remove();
+        if (botResponse) {
+            const botDiv = document.createElement("div");
+            botDiv.classList.add("broMessage");
+
+            // Convert new lines to <br> and change * to bullet points
+            const formattedResponse = botResponse
+                .replace(/\n/g, "<br>")  // Convert new lines to HTML line breaks
+                .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") // Bold text
+                .replace(/\* (.*?)\n/g, "• $1<br>") // Convert * to bullet points
+                .replace(/\*/g, "• "); // Convert remaining * to points
+
+            botDiv.innerHTML = `Bro:<br>${formattedResponse}`;
+            chatDisplay.appendChild(botDiv);
+            chatDisplay.scrollTop = chatDisplay.scrollHeight;
+
+        } else {
+            throw new Error("No response from bot.");
+        }
+    } catch (error) {
+        console.error("Error:", error);
+        const errorDiv = document.createElement("div");
+        errorDiv.classList.add("broMessage");
+        errorDiv.textContent = "Error communicating with the bot.";
+        chatDisplay.appendChild(errorDiv);
+        chatDisplay.scrollTop = chatDisplay.scrollHeight;
+    }
+});
+</script>
+
+</body>
+</html>

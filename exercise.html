@@ -1,0 +1,224 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Exercise</title>
+    <style>
+        html, body {
+        height: 100%;
+        margin: 0;
+        }
+        * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        }
+        .container {
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        position: relative;
+        }
+        #webcam {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 12px;
+        transform: scaleX(-1);
+        }
+        #video {
+        position: absolute;
+        right: 100px;
+        height: 500px;
+        border-radius: 10px;
+        }
+        #count {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 24px;
+        color: white;
+        background-color: rgba(0, 0, 0, 0.5);
+        padding: 10px;
+        border-radius: 5px;
+        }
+        #reset {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        padding: 10px;
+        }
+        #landmarkCanvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        border-radius: 12px;
+        pointer-events: none;
+        }
+        #debug {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background-color: rgba(0,0,0,0.5);
+        color: white;
+        padding: 5px;
+        border-radius: 5px;
+        font-size: 12px;
+        }
+    </style>
+    </head>
+    <body>
+    <div class="container">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="landmarkCanvas"></canvas>
+        <video id="video" muted autoplay loop src="../static/bicepCurl.mp4" type="video/mp4"></video>
+        <div id="count">Reps: 0</div>
+        <button id="reset">Reset Counter</button>
+        <div id="debug">Debug: Waiting for landmarks...</div>
+    </div>
+
+    <script>
+        const webcam = document.getElementById('webcam');
+        const countDisplay = document.getElementById('count');
+        const resetButton = document.getElementById('reset');
+        const canvas = document.getElementById('landmarkCanvas');
+        const ctx = canvas.getContext('2d');
+        const debugElement = document.getElementById('debug');
+
+        // Define pose connections for drawing skeleton
+        const POSE_CONNECTIONS = [
+        // Face
+        [0, 1], [1, 2], [2, 3], [3, 7], [0, 4], [4, 5], [5, 6], [6, 8],
+        // Arms
+        [11, 13], [13, 15], [12, 14], [14, 16],
+        // Torso
+        [11, 12], [11, 23], [12, 24], [23, 24],
+        // Legs
+        [23, 25], [25, 27], [24, 26], [26, 28]
+        ];
+
+        // Initialize webcam
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+        .then(stream => {
+            webcam.srcObject = stream;
+            webcam.onloadedmetadata = () => {
+            webcam.play();
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            processVideo();
+            };
+        })
+        .catch(err => {
+            console.error("Webcam error: ", err);
+            debugElement.textContent = `Webcam error: ${err.message}`;
+        });
+
+        function resizeCanvas() {
+        const containerRect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = containerRect.width;
+        canvas.height = containerRect.height;
+        debugElement.textContent = `Canvas size: ${canvas.width}x${canvas.height}`;
+        }
+
+        async function processVideo() {
+        const tempCanvas = document.createElement('canvas');
+        const context = tempCanvas.getContext('2d');
+
+        while (true) {
+            if (webcam.videoWidth > 0 && webcam.videoHeight > 0) {
+            tempCanvas.width = webcam.videoWidth;
+            tempCanvas.height = webcam.videoHeight;
+            context.drawImage(webcam, 0, 0, tempCanvas.width, tempCanvas.height);
+            const imageData = tempCanvas.toDataURL('image/jpeg', 0.7).split(',')[1];
+
+            try {
+                const response = await fetch('http://localhost:8000/process_frame', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ frame: imageData })
+                });
+
+                const data = await response.json();
+                countDisplay.textContent = `Reps: ${data.rep_count}`;
+
+                // Clear the canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                if (data.landmarks && data.landmarks.length > 0) {
+                debugElement.textContent = `Landmarks: ${data.landmarks.length} found`;
+                
+                // Get container dimensions for scaling
+                const containerRect = canvas.getBoundingClientRect();
+                
+                // Draw connections (skeleton)
+                ctx.strokeStyle = "#00FF00"; // Bright green for visibility
+                ctx.lineWidth = 4;
+                
+                for (const [start, end] of POSE_CONNECTIONS) {
+                    if (data.landmarks[start] && data.landmarks[end]) {
+                    const startX = data.landmarks[start].x * (containerRect.width / webcam.videoWidth);
+                    const startY = data.landmarks[start].y * (containerRect.height / webcam.videoHeight);
+                    const endX = data.landmarks[end].x * (containerRect.width / webcam.videoWidth);
+                    const endY = data.landmarks[end].y * (containerRect.height / webcam.videoHeight);
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+                    }
+                }
+                
+                // Draw landmark points - larger and more visible
+                ctx.fillStyle = "#FF0000"; // Bright red dots
+                for (const point of data.landmarks) {
+                    if (point) {
+                    const x = point.x * (containerRect.width / webcam.videoWidth);
+                    const y = point.y * (containerRect.height / webcam.videoHeight);
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, 8, 0, 2 * Math.PI); // Larger radius (8px)
+                    ctx.fill();
+                    
+                    // Add white border to make points stand out
+                    ctx.strokeStyle = "#FFFFFF";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    }
+                }
+                } else {
+                debugElement.textContent = "No landmarks detected";
+                }
+
+            } catch (error) {
+                console.error('Frame error:', error);
+                debugElement.textContent = `Error: ${error.message}`;
+            }
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 33)); // ~30 FPS
+        }
+        }
+
+        resetButton.addEventListener('click', async () => {
+        try {
+            const response = await fetch('http://localhost:8000/reset_counter', {
+            method: 'GET'
+            });
+            const data = await response.json();
+            countDisplay.textContent = `Reps: 0`;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        } catch (error) {
+            console.error('Reset error:', error);
+            debugElement.textContent = `Reset error: ${error.message}`;
+        }
+        });
+    </script>
+    </body>
+    </html>

@@ -1,0 +1,41 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f8f9fa;
+    width: 100%;
+}
+
+.recipeContainer {
+    height: 350px;
+    width: calc(100% - 20px); /* Adjust width to prevent overflow from margin */
+    max-width: 100%;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    margin: 10px ;
+    background-color: #f8f9fa;
+}
+
+.day {
+    background-color: white;
+    width:120px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+    box-shadow: 1px 0px 5px rgba(0, 0, 0, 0.1);
+    color:#06dc71;
+}
+
+.list {
+    display: flex;
+    margin-left: 120px;
+    justify-content: space-around;
+    margin-bottom: 500px;
+}
+

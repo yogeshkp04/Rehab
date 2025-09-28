@@ -1,0 +1,99 @@
+*{
+    font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    padding:0;
+    margin:0;
+    box-sizing: border-box;
+}
+
+body {
+    height:100vh;
+    width:100vw;
+   
+}
+
+
+.recipe-container {
+    width: 100vw;  
+    background-color: #F8F9FA;
+    padding:30px;
+    flex-wrap: wrap;
+    height: 100vh;
+    display: flex;
+    justify-content: space-around;
+}
+
+.container {
+    position: relative;
+    height:100%;
+    width:100%;
+    background-color: #F8F9FA;
+}
+
+.recipe-card {
+    background-color: white;
+    width:350px;
+    height:350px;
+    border-radius: 15px;
+    display:flex;
+    flex-direction: column;
+    padding:15px;
+    box-shadow: 0px 0px 15px rgba(0 ,0, 0 ,0.1);
+    justify-content: space-between;
+    margin-right: 10px;
+}
+
+.recipe-card img {
+    object-fit: cover;
+    border-radius: 5px;
+    width: 100%;
+    height: 50%; /* Set a height so the image is visible */
+}
+
+.name {
+    text-align: center;
+}
+
+.recipeBtn {
+    height:30px;
+    border-radius: 5px;
+    border:none;
+    background-color:#06dc71;
+    color: white;
+    font-size: 18px;
+    margin-top: 10px;
+    width:100% ;
+
+
+}
+
+.nutri{
+    background-color: #F8F9FA;
+    color:rgb(64, 64, 64);
+    width: fit-content;
+    padding: 4px 5px;  /* Optional: Adds slight spacing */
+    border-radius: 5px; /* Optional: Rounds the background edges */
+}
+
+
+.nutrient {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap:15px;
+}
+
+.name {
+    margin-bottom: 5px;
+    font-size: 20px;
+}
+
+#getMeal {
+    width:100px;
+    background-color: #06dc71;
+    color:white;
+    border: none;
+    height:30px;
+    margin-left: 50%;
+    transform:translateX(-50%);
+    font-size: 20px;
+    border-radius: 5px;
+}

@@ -1,0 +1,25 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+ }
+ 
+ body {
+     height:100vh;   
+     display:flex;
+     justify-content: center;
+     align-items: center;
+ }
+ 
+ #nameInput {
+    margin:0 100px;
+ }
+ 
+ #button {
+     padding:10px 20px;
+     border-radius: 10px;
+     border: none;
+     background-color: rgb(121, 215, 121);
+     font-weight: 600;
+ }
